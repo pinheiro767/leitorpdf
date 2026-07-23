@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b4f6c">
+  <meta name="description" content="Leitor de PDF digital e escaneado com voz em português.">
+  <title>Leitor PDF em Voz</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs" type="module"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">ACESSIBILIDADE • ESTUDO • TRABALHO</p>
+      <h1>Leitor PDF em Voz</h1>
+      <p class="subtitle">PDF digital e escaneado, com leitura em português.</p>
+    </div>
+    <button id="installButton" class="install hidden" type="button">Instalar aplicativo</button>
+  </header>
+
+  <main class="layout">
+    <aside class="control-panel" aria-label="Controles do leitor">
+      <label class="file-button" for="pdfInput">
+        <span>📄</span>
+        <strong>Abrir PDF</strong>
+        <small>Escolha um arquivo do aparelho</small>
+      </label>
+      <input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden>
+
+      <section class="status-card" aria-live="polite">
+        <span class="status-dot"></span>
+        <div>
+          <strong id="statusTitle">Aguardando documento</strong>
+          <p id="statusText">Abra um PDF para começar.</p>
+        </div>
+      </section>
+
+      <section class="setting">
+        <div class="setting-title">
+          <label for="speed">Velocidade da voz</label>
+          <output id="speedValue">1,0×</output>
+        </div>
+        <input id="speed" type="range" min="0.5" max="2.5" value="1" step="0.1">
+        <div class="range-labels"><span>Mais lenta</span><span>Mais rápida</span></div>
+      </section>
+
+      <section class="setting">
+        <label for="voiceSelect">Voz em português</label>
+        <select id="voiceSelect" aria-label="Escolher voz"></select>
+      </section>
+
+      <section class="setting">
+        <div class="setting-title">
+          <span>Reconhecimento</span>
+          <span class="mode-badge" id="modeBadge">Automático</span>
+        </div>
+        <p class="help">O aplicativo tenta extrair o texto. Se a página for uma imagem, ativa o OCR automaticamente.</p>
+      </section>
+    </aside>
+
+    <section class="reader">
+      <div class="document-head">
+        <div>
+          <p class="document-name" id="documentName">Nenhum PDF selecionado</p>
+          <p class="page-count" id="pageCount">Página 0 de 0</p>
+        </div>
+        <button id="extractButton" class="secondary" type="button" disabled>Reconhecer novamente</button>
+      </div>
+
+      <div class="page-stage">
+        <canvas id="pdfCanvas" class="hidden" aria-label="Página atual do PDF"></canvas>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">Aa</div>
+          <h2>Seu PDF aparecerá aqui</h2>
+          <p>Abra um documento para visualizar e ouvir o texto.</p>
+        </div>
+        <div id="progressOverlay" class="progress-overlay hidden">
+          <div class="spinner"></div>
+          <strong id="progressTitle">Preparando página…</strong>
+          <span id="progressText">Isso pode levar alguns instantes.</span>
+          <progress id="ocrProgress" max="1" value="0"></progress>
+        </div>
+      </div>
+
+      <nav class="page-navigation" aria-label="Navegação de páginas">
+        <button id="previousPage" type="button" disabled>← Página anterior</button>
+        <div class="page-jump">
+          <label for="pageNumber">Ir para</label>
+          <input id="pageNumber" type="number" min="1" value="1" disabled>
+        </div>
+        <button id="nextPage" type="button" disabled>Próxima página →</button>
+      </nav>
+
+      <section class="speech-panel">
+        <div class="speech-main">
+          <button id="previousExcerpt" class="circle" type="button" disabled aria-label="Trecho anterior">↶</button>
+          <button id="playPause" class="play" type="button" disabled>▶ Ler</button>
+          <button id="nextExcerpt" class="circle" type="button" disabled aria-label="Próximo trecho">↷</button>
+        </div>
+        <div class="excerpt-status">
+          <span id="excerptCount">Trecho 0 de 0</span>
+          <button id="stopButton" class="stop" type="button" disabled>■ Parar</button>
+        </div>
+      </section>
+
+      <details class="recognized-text">
+        <summary>Ver texto reconhecido</summary>
+        <div id="textOutput" tabindex="0">O texto da página aparecerá aqui.</div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <span>O arquivo é processado no próprio navegador.</span>
+    <span>Não envie documentos sigilosos em computadores compartilhados.</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
